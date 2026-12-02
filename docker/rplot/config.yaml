@@ -1,0 +1,4 @@
+image_name: "charlotteboys/rplot"
+tag: "0.0.1"
+
+test_imports_r: [tidyverse, ggpubr, ggrepel, patchwork, ragg, UpSetR, Hmisc, janitor, reshape2, circlize, viridis, ComplexHeatmap, SummarizedExperiment]

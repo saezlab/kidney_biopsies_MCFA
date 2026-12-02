@@ -15,7 +15,6 @@ if (exists("snakemake")){
 #####
 
 pivoted_scores <- scores %>%
-  #dplyr::filter(n_factors >=20 & n_factors <=40) %>%
   tidyr::pivot_wider(names_from = c(n_factors, Factor),
                      values_from = Score,
                      values_fill = NULL)

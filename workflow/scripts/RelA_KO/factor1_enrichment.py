@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 import decoupler as dc
 
@@ -14,24 +15,22 @@ else:
 # Read TMM
 tmm = pd.read_csv(tmm_path, sep='\t', index_col=0)
 
-# Subset expected columns if present (EC_AA and EC_AB replicates)
-expected_cols = ['EC_AA_REP1', 'EC_AA_REP2', 'EC_AA_REP3', 'EC_AB_REP1', 'EC_AB_REP2', 'EC_AB_REP3']
-cols = [c for c in expected_cols if c in tmm.columns]
-if not cols:
-    raise RuntimeError(f'None of the expected replicate columns found in {tmm_path}')
-tmm = tmm[cols]
+# EC_AA (non-targeting) and EC_AB (RelA KO) replicates
+tmm = tmm[['EC_AA_REP1', 'EC_AA_REP2', 'EC_AA_REP3', 'EC_AB_REP1', 'EC_AB_REP2', 'EC_AB_REP3']]
 
 # Drop rows where all values are zero
 tmm = tmm[(tmm != 0).any(axis=1)]
-# %% Z score transform gene expression across all replicates
-tmm_zcore = tmm.subtract(tmm.mean(axis=1), axis=0).divide(tmm.std(axis=1), axis=0)
+# %% Log-transform the TMM values and centre each gene across samples without
+# scaling to unit variance, as MOFA does for the MCFA input
+lognorm = np.log1p(tmm)
+centred = lognorm.subtract(lognorm.mean(axis=1), axis=0)
 # %% Load factor PT loadings
 loadings = pd.read_csv(loadings_path, index_col=0)
 # %%
 factor_view_loadings = loadings[(loadings['Factor'] == 'Factor1') & (loadings['view'] == 'PT')]
 # %%
 net = factor_view_loadings.rename(columns={'Loading':'weight', 'Factor': 'source', 'variable': 'target'})
-mat = tmm_zcore.T
+mat = centred.T
 tf_acts, tf_padj = dc.mt.ulm(data=mat, net=net, tmin=5)
 df = pd.concat(
     [tf_padj.rename(columns={'Factor1': 'padj'}),

@@ -10,16 +10,14 @@ if 'snakemake' in locals():
     collectri_out = snakemake.output['collectri']
 else:
     degs_path = 'data/RelA_KO/DESEQ2.EC_AB.versus.EC_AA.txt'
-    progeny_prior = 'data/prior_knowledge/progeny.csv'
-    collectri_prior = 'data/prior_knowledge/collectri.csv'
+    progeny_prior = 'results/prior_knowledge/progeny.csv'
+    collectri_prior = 'results/prior_knowledge/collectri.csv'
     progeny_out = 'results/RelA_KO/progeny_pathways.csv'
     collectri_out = 'results/RelA_KO/collectri_TFs.csv'
 
 
 # Read DEGs (expect index column = gene and a 'stat' column)
 degs = pd.read_table(degs_path, index_col=0)
-if 'stat' not in degs.columns:
-    raise RuntimeError("Input DEGs table must contain a 'stat' column (DESeq2 result).")
 
 mat = degs[['stat']].T
 

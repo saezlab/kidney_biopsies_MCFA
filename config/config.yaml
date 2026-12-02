@@ -5,7 +5,6 @@ glue:
   cuda_device: 0
 
 input: 'results/seurat/subset_high_quality/adata_20260717.h5ad'
-metadata: 'data/metadata/patient_metadata_EDA.csv'
 
 rna_samples: ['K1', 'K100', 'K101', 'K102', 'K103', 'K104', 'K105', 'K106',
        'K11', 'K12', 'K13', 'K14', 'K15', 'K16', 'K17', 'K19', 'K2', 'K22',
@@ -27,20 +26,80 @@ rna_pass_qc: ['K1', 'K100', 'K101',
        'K98', 'K99']
 
 mofa_sensitivity_exclusions:
+  # No exclusion: the all-sample model on another feature set (e.g. hvg = union)
+  none: []
   TIN: ['K12', 'K14', 'K16', 'K17', 'K19', 'K25', 'K26']
   controls: ['K92', 'K93', 'K94', 'K95', 'K97', 'K98', 'K99', 'K100', 'K101']
+  # Exclude DN (6) and TIN (7) (keeps 50)
+  DN_TIN: ['K1', 'K2', 'K3', 'K5', 'K6', 'K11',
+           'K12', 'K14', 'K16', 'K17', 'K19', 'K25', 'K26']
+  # Factor 2 of the hvg 5-factor model is driven by this single sample
+  K68: ['K68']
+  # Biopsy-age refits; keys name the biopsy ages excluded (biopsy_age_years in
+  # results/metadata/sample_metadata_final.csv). Controls are classified by age
+  # like all other samples: K93 dates from 2012 (9 years), the others from 2000.
+  # Exclude biopsies >= 15 years (keeps 37: 36 disease, K93)
+  ge15: ['K17', 'K29', 'K30', 'K31', 'K32', 'K33', 'K34', 'K35', 'K38', 'K40',
+         'K41', 'K50', 'K67', 'K68', 'K73', 'K77', 'K79', 'K82', 'K92', 'K94',
+         'K95', 'K97', 'K98', 'K99', 'K100', 'K101']
+  # Exclude biopsies >= 10 years (keeps 22: 21 disease, K93)
+  ge10: ['K1', 'K12', 'K16', 'K17', 'K19', 'K29', 'K30', 'K31', 'K32', 'K33',
+         'K34', 'K35', 'K37', 'K38', 'K40', 'K41', 'K42', 'K50', 'K53', 'K54',
+         'K55', 'K56', 'K58', 'K67', 'K68', 'K70', 'K73', 'K76', 'K77', 'K79',
+         'K82', 'K84', 'K89', 'K92', 'K94', 'K95', 'K97', 'K98', 'K99', 'K100',
+         'K101']
+  # Exclude biopsies < 10 years (keeps 41: 33 disease, 8 controls from 2000)
+  lt10: ['K2', 'K3', 'K5', 'K6', 'K11', 'K14', 'K25', 'K26', 'K36', 'K43',
+         'K46', 'K48', 'K49', 'K52', 'K59', 'K61', 'K62', 'K71', 'K74', 'K75',
+         'K78', 'K93']
+  # Per-disease refits; keys name the one disease KEPT together with the 7 controls
+  # (control_AKI K95 and K98 and all other diseases excluded).
+  # With hvg = hvgsub (RebuttalDiseaseRefits), HVGs are reselected on each subset; with hvg = hvg
+  # the refit reuses the HVGs selected on all 63 samples and is not fully independent.
+  # Keeps the 13 FSGS samples and 7 controls
+  FSGS_control: ['K1', 'K2', 'K3', 'K5', 'K6', 'K11', 'K12', 'K14', 'K16', 'K17', 'K19',
+                 'K25', 'K26', 'K29', 'K30', 'K31', 'K32', 'K33', 'K34', 'K35', 'K36',
+                 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'K46', 'K48', 'K49', 'K50',
+                 'K52', 'K53', 'K54', 'K55', 'K56', 'K58', 'K59', 'K61', 'K62', 'K89',
+                 'K95', 'K98']
+  # Keeps the 11 IgAN samples and 7 controls
+  IgAN_control: ['K1', 'K2', 'K3', 'K5', 'K6', 'K11', 'K12', 'K14', 'K16', 'K17', 'K19',
+                 'K25', 'K26', 'K29', 'K30', 'K31', 'K32', 'K33', 'K34', 'K35', 'K36',
+                 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'K46', 'K48', 'K49', 'K67',
+                 'K68', 'K70', 'K71', 'K73', 'K74', 'K75', 'K76', 'K77', 'K78', 'K79',
+                 'K82', 'K84', 'K95', 'K98']
+  # Keeps the 17 MN samples and 7 controls
+  MN_control: ['K1', 'K2', 'K3', 'K5', 'K6', 'K11', 'K12', 'K14', 'K16', 'K17', 'K19',
+               'K25', 'K26', 'K50', 'K52', 'K53', 'K54', 'K55', 'K56', 'K58', 'K59', 'K61',
+               'K62', 'K67', 'K68', 'K70', 'K71', 'K73', 'K74', 'K75', 'K76', 'K77', 'K78',
+               'K79', 'K82', 'K84', 'K89', 'K95', 'K98']
+  # Keeps the 6 DN samples and 7 controls
+  DN_control: ['K12', 'K14', 'K16', 'K17', 'K19', 'K25', 'K26', 'K29', 'K30', 'K31', 'K32',
+               'K33', 'K34', 'K35', 'K36', 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'K46',
+               'K48', 'K49', 'K50', 'K52', 'K53', 'K54', 'K55', 'K56', 'K58', 'K59', 'K61',
+               'K62', 'K67', 'K68', 'K70', 'K71', 'K73', 'K74', 'K75', 'K76', 'K77', 'K78',
+               'K79', 'K82', 'K84', 'K89', 'K95', 'K98']
+  # Keeps the 7 TIN samples and 7 controls
+  TIN_control: ['K1', 'K2', 'K3', 'K5', 'K6', 'K11', 'K29', 'K30', 'K31', 'K32', 'K33',
+                'K34', 'K35', 'K36', 'K37', 'K38', 'K40', 'K41', 'K42', 'K43', 'K46', 'K48',
+                'K49', 'K50', 'K52', 'K53', 'K54', 'K55', 'K56', 'K58', 'K59', 'K61', 'K62',
+                'K67', 'K68', 'K70', 'K71', 'K73', 'K74', 'K75', 'K76', 'K77', 'K78', 'K79',
+                'K82', 'K84', 'K89', 'K95', 'K98']
 
+# Container images on Docker Hub. The digest is the image that tag pointed to when the results were produced
+# (Docker Hub, checked 1 Dec 2026); pull it with docker://<repository>@<digest> if the tag has since moved.
+# The falrob/scanpy images were built and are maintained by falrob (Docker Hub).
 containers:
+  # sha256:c400171c8628a05efc9def70e04067ad0627b884562a29499a362c799b5c8e06
   seurat: 'docker://charlotteboys/seurat:1.0.0'
+  # sha256:ac698b78f96599139ae9e33fa6fd07625ec32adb7d39dd62df37a5a04b4490f1
   scanpy: 'docker://falrob/scanpy:0.0.9'
+  # sha256:d6c8ae2f117cb713c19e1355cf9a030994fc6f66d2d90066bacf4175e313f591
   decouplerv2: 'docker://falrob/scanpy:0.1.2'
-  archr: 'docker://charlotteboys/archr_1.0.3-base-r4.1:0.0.1'
-
-singularities:
-  scanpy: '/mnt/sds-hd/sd22b002/projects/singularities/Robin_sings/scanpy.0.0.5.sif'
-  scanpy_update: '/mnt/sds-hd/sd22b002/projects/singularities/Robin_sings/scanpy.0.0.9.sif'
-  mofaxmetacells: '/mnt/sds-hd/sd22b002/projects/singularities/Charlotte_sings/mofaxmetacells.0.0.2.sif'
-  renv: '/mnt/sds-hd/sd22b002/projects/singularities/Robin_sings/R_env.sif'
+  # sha256:486754dd81fd8699ef52941b48e391a43f60f22134e84f0d4646a82ee7b43ae7
+  archr: 'docker://charlotteboys/archr_1.0.3-base-r4.1:0.0.3'
+  # sha256:0a786ee71bfbb2a9a8599ded8616d840700f6752ae4f679cee0a633c7e2342fd
+  rplot: 'docker://charlotteboys/rplot:0.0.2'
 
 sample_key: 'sample'
 condition_key: 'disease'

@@ -3,17 +3,23 @@ if "snakemake" in locals():
     atac_h5ad_path = snakemake.input["atac_h5ad"]
     atac_lsi_csv_path = snakemake.input["atac_lsi_csv"]
     gtf_path = snakemake.input["gtf"]
+    metadata_path = snakemake.input["metadata"]
     out_csv_path = snakemake.output["csv"]
     model_dir = snakemake.output["model_dir"]
     cuda_device = int(snakemake.params["cuda_device"])
+    exclude_atac_clusters = list(snakemake.params["exclude_atac_clusters"])
+    exclude_diseases = list(snakemake.params["exclude_diseases"])
 else:
     rna_h5ad_path = "results/seurat/subset_high_quality/adata_20260717.h5ad"
     atac_h5ad_path = "data/ATAC/peak_mat2.h5ad"
-    atac_lsi_csv_path = "data/ATAC/harmony_lsi.csv"
-    gtf_path = "data/reference/gencode.v38.primary_assembly.annotation.gtf.gz"
-    out_csv_path = "results/glue/coembedding.csv"
-    model_dir = "results/glue/model"
+    atac_lsi_csv_path = "results/ATAC/archr/harmony_lsi.csv"
+    gtf_path = "results/reference/gencode.v38.primary_assembly.annotation.gtf.gz"
+    metadata_path = "results/metadata/sample_metadata_public.csv"
+    out_csv_path = "results/glue/no_control_AKI_no_pt_C5/coembedding.csv"
+    model_dir = "results/glue/no_control_AKI_no_pt_C5/model"
     cuda_device = 0
+    exclude_atac_clusters = ["pt_C5"]
+    exclude_diseases = ["control_AKI"]
 
 import os
 import sys
@@ -134,8 +140,37 @@ def check_cuda():
     print("CUDA tensor allocation succeeded.")
 
 
-def load_rna():
+def excluded_samples():
+    if not exclude_diseases:
+        return set()
+    metadata = pd.read_csv(metadata_path)
+    require_columns(metadata, ["sample", "disease"], "Sample metadata")
+    samples = set(metadata.loc[metadata["disease"].isin(exclude_diseases), "sample"].astype(str))
+    if not samples:
+        raise ValueError(f"No samples found with disease in {exclude_diseases}.")
+    print(f"Excluding samples with disease in {exclude_diseases}: {sorted(samples)}")
+    return samples
+
+
+def drop_cells(adata, remove, label, modality):
+    removed_count = int(remove.sum())
+    if removed_count == 0:
+        raise ValueError(f"No {modality} cells matched the exclusion: {label}.")
+    adata = adata[~remove, :].copy()
+    print(
+        f"Removed {removed_count:,} {modality} cells ({label}); "
+        f"retained {adata.n_obs:,} {modality} cells."
+    )
+    return adata
+
+
+def load_rna(samples_to_exclude):
     rna = sc.read_h5ad(rna_h5ad_path)
+
+    if samples_to_exclude:
+        require_columns(rna.obs, ["sample"], "RNA AnnData obs")
+        remove = rna.obs["sample"].astype(str).isin(samples_to_exclude).to_numpy()
+        rna = drop_cells(rna, remove, "excluded samples", "RNA")
 
     if rna.X is None:
         raise ValueError("RNA AnnData X is missing the counts matrix.")
@@ -182,10 +217,19 @@ def add_rna_gene_annotations(rna):
     return rna
 
 
-def load_atac():
+def load_atac(samples_to_exclude):
     atac = sc.read_h5ad(atac_h5ad_path)
     if "counts" in atac.layers:
         atac.X = atac.layers["counts"]
+
+    if samples_to_exclude:
+        require_columns(atac.obs, ["sample"], "ATAC AnnData obs")
+        remove = atac.obs["sample"].astype(str).isin(samples_to_exclude).to_numpy()
+        atac = drop_cells(atac, remove, "excluded samples", "ATAC")
+    if exclude_atac_clusters:
+        require_columns(atac.obs, ["cluster"], "ATAC AnnData obs")
+        remove = atac.obs["cluster"].astype(str).isin(exclude_atac_clusters).to_numpy()
+        atac = drop_cells(atac, remove, f"clusters {exclude_atac_clusters}", "ATAC")
 
     lsi = pd.read_csv(atac_lsi_csv_path, index_col=0)
     lsi.index = lsi.index.astype(str)
@@ -204,7 +248,7 @@ def load_atac():
     if len(extra_lsi) > 0:
         print(
             f"Ignoring {len(extra_lsi)} ATAC LSI rows that are not present "
-            "in the ATAC peak matrix."
+            "in the filtered ATAC peak matrix."
         )
 
     lsi_aligned = lsi.reindex(atac_obs_names)
@@ -231,18 +275,21 @@ def main():
         (atac_h5ad_path, "ATAC AnnData"),
         (atac_lsi_csv_path, "ATAC harmony LSI CSV"),
         (gtf_path, "GENCODE annotation"),
+        (metadata_path, "Sample metadata"),
     ):
         require_existing_file(path, label)
+
+    samples_to_exclude = excluded_samples()
 
     check_cuda()
 
     print("Loading RNA data...")
-    rna = load_rna()
+    rna = load_rna(samples_to_exclude)
     print("Adding RNA gene annotations...")
     rna = add_rna_gene_annotations(rna)
 
     print("Loading ATAC data...")
-    atac = load_atac()
+    atac = load_atac(samples_to_exclude)
 
     print("Constructing guidance graph...")
     guidance = scglue.genomics.rna_anchored_guidance_graph(rna, atac)

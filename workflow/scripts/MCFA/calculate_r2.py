@@ -1,7 +1,5 @@
 # 31.10.2023 Charlotte Boys
 # %% Import libraries
-import platform as platform
-import os as os
 import mofax as mofa
 import pandas as pd
 print(pd.__version__)

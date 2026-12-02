@@ -9,23 +9,23 @@ else:
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--coembedding", default="results/glue/coembedding.csv")
-    parser.add_argument("--annotations", default="results/glue/coembedding_umap.csv")
+    parser.add_argument("--coembedding", default="results/glue/no_control_AKI_no_pt_C5/coembedding.csv")
+    parser.add_argument("--annotations", default="results/glue/no_control_AKI_no_pt_C5/coembedding_umap.csv")
     parser.add_argument(
         "--composition",
-        default="results/glue/atac_cluster_rna_level2_knn_composition.csv",
+        default="results/glue/no_control_AKI_no_pt_C5/atac_cluster_rna_level2_knn_composition.csv",
     )
     parser.add_argument(
         "--enrichment",
-        default="results/glue/atac_cluster_rna_level2_knn_enrichment.csv",
+        default="results/glue/no_control_AKI_no_pt_C5/atac_cluster_rna_level2_knn_enrichment.csv",
     )
     parser.add_argument(
         "--summary",
-        default="results/glue/atac_cluster_rna_level2_knn_summary.csv",
+        default="results/glue/no_control_AKI_no_pt_C5/atac_cluster_rna_level2_knn_summary.csv",
     )
     parser.add_argument(
         "--heatmaps",
-        default="plots/glue/atac_cluster_rna_level2_knn_heatmaps.pdf",
+        default="plots/glue/no_control_AKI_no_pt_C5/atac_cluster_rna_level2_knn_heatmaps.pdf",
     )
     args = parser.parse_args()
 

@@ -1,10 +1,5 @@
 # %% Import libraries
-import liana as li
-import decoupler as dc
 import pandas as pd
-import platform
-import os
-import scanpy as sc
 
 # %% Parse snakemake object
 if 'snakemake' in locals():
@@ -13,7 +8,6 @@ if 'snakemake' in locals():
     clr = snakemake.input['clr']
     factors_obs_csv = snakemake.output['factors_obs_csv']
 else:
-    import os
     scores_wide = 'results/MCFA/widescores~all~5.csv'
     metadata_csv = 'data/metadata/patient_metadata_EDA.csv'
     clr = 'results/composition/clr~main_class.csv'

@@ -34,12 +34,6 @@ with h5py.File(model, "r") as handle:
         for group in intercept_groups:
             centering_means = handle[f"intercepts/{view}/{group}"][:]
 
-            if len(features) != len(centering_means):
-                raise ValueError(
-                    f"Feature and centering mean lengths differ for view {view}, "
-                    f"group {group}: {len(features)} != {len(centering_means)}"
-                )
-
             rows.append(
                 pd.DataFrame(
                     {

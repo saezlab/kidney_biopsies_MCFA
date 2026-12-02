@@ -1,5 +1,6 @@
 # 31.10.2023 - Charlotte Boys
 # Updated 26.06.2026 - Charlotte Boys
+# Updated 02.12.2026: disease from the public sample metadata; no other clinical columns are stored
 
 # %% Import libraries
 import scanpy as sc
@@ -15,7 +16,7 @@ from helper_functions import adata_to_views, preprocess_data
 # %% Parse snakemake object
 if 'snakemake' in locals():
     h5ad_input = snakemake.input['h5ad_input']
-    coldata_path = snakemake.input['coldata_path']
+    metadata_csv = snakemake.input['metadata_csv']
     h5ad_output = snakemake.output['h5ad_output']
     h5mu_output = snakemake.output['h5mu_output']
     sample_key = snakemake.params['sample_key']
@@ -28,7 +29,7 @@ else:
     sample_key = 'sample'
     condition_key = 'disease'
     groupby = 'level1'
-    coldata_path = 'data/metadata/patient_metadata_EDA.csv'
+    metadata_csv = 'results/metadata/sample_metadata_public.csv'
     min_cells = 25
     sample_subset = ['K1', 'K100', 'K101',
        'K11', 'K12', 'K14', 'K16', 'K17', 'K19', 'K2',
@@ -50,21 +51,24 @@ adata = adata[~adata.obs[groupby].astype(str).isin(['nan'])]
 if sample_subset != 'all':
     adata = adata[adata.obs[sample_key].isin(sample_subset)]
 
-# %% Add coldata to adata.obs
-coldata = pd.read_csv(coldata_path)
-coldata = coldata.rename(columns= {"sample_ID": sample_key})
-coldata_rna = coldata[coldata[sample_key].isin(adata.obs[sample_key])]
-
-# %%
-print("INFO: Merging metadata by sample key")
-print(sample_key)
-obs_id_col = "__cellid__"
-obs = adata.obs.copy()
-obs[obs_id_col] = obs.index
-new_obs = obs.merge(coldata_rna, how = "left", on = [sample_key])
-# %%
-new_obs = new_obs.drop_duplicates(subset=obs_id_col).set_index(obs_id_col)
-new_obs.index.name = adata.obs.index.name
+# %% Add the condition (disease) of each sample from the public sample metadata.
+# Only this column is stored in the MuData and the MOFA models; the other sample metadata are joined later
+# (factors_obs) from the same table.
+metadata = pd.read_csv(metadata_csv)
+for column in (sample_key, condition_key):
+    if column not in metadata.columns:
+        raise ValueError(f"Column '{column}' missing in {metadata_csv}")
+if metadata[sample_key].duplicated().any():
+    raise ValueError(f"Duplicated samples in {metadata_csv}: "
+                     f"{sorted(metadata.loc[metadata[sample_key].duplicated(), sample_key])}")
+condition = metadata.set_index(sample_key)[condition_key].astype(str)
+samples = adata.obs[sample_key].astype(str)
+missing = sorted(set(samples) - set(condition.index))
+if missing:
+    raise ValueError(f"Samples without {condition_key} in {metadata_csv}: {missing}")
+print(f"INFO: {condition_key} for {samples.nunique()} samples from {metadata_csv}")
+new_obs = adata.obs.copy()
+new_obs[condition_key] = samples.map(condition).to_numpy()
 # for all columns of type object, convert to string
 object_columns = new_obs.select_dtypes(include=['object']).columns
 new_obs[object_columns] = new_obs[object_columns].astype(str)
@@ -73,8 +77,7 @@ float_columns = new_obs.select_dtypes(include=['float64']).columns
 new_obs[float_columns] = new_obs[float_columns].astype('float32')
 
 # %%
-adata.obs = new_obs.reindex(adata.obs.index)
-adata.obs = adata.obs.rename(columns = {'IFTA_y': 'IFTA', 'sex_y': 'sex', 'date_of_biopsy_y': 'date_of_biopsy', 'corticosteroids_y': 'corticosteroids'})
+adata.obs = new_obs
 
 
 print("INFO: adata.obs columns")
@@ -103,9 +106,7 @@ adata.layers['counts'] = adata.X
 mdata_original = adata_to_views(adata,
                         groupby=groupby,
                         sample_key=sample_key,
-                        obs_keys=['disease', 'sex', 'IFTA',
-                                  'corticosteroids',
-                                  'classification', 'jm_slope', 'immediate_slope'], # add those to mdata.obs
+                        obs_keys=[condition_key], # add to mdata.obs
                         min_prop=0.05, # min nnz values (filter features)
                         min_smpls=3, # min samples per view (filter features)
                         min_cells=min_cells, # min cells per view (filter samples)

@@ -32,3 +32,8 @@ workflow/rules/dPT.smk
 config/archive
 workflow/scripts/archive
 workflow/rules/archive
+progress_tracking/*
+tmp_check_factor2_score/*
+leon/*
+.claude/skills/
+AGENTS.md

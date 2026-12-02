@@ -3,4 +3,4 @@ channels:
   - conda-forge
   - bioconda
 dependencies:
-  - snakemake>=9,<10
+  - snakemake=9.25.2

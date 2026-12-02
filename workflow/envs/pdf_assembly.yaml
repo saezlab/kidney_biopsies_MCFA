@@ -1,0 +1,8 @@
+name: pdf_assembly
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pypdf=5.1
+  - reportlab=4.2
+  - mscorefonts=0.0.1

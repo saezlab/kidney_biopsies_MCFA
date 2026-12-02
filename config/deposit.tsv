@@ -1,0 +1,127 @@
+path	group	exclude	description
+results/seurat/subset_high_quality/adata_20260717.h5ad	rna		snRNA-seq nuclei after QC: SoupX-corrected counts, cell type annotations (level1, level2), doublet scores, Harmony embedding
+data/ATAC/peak_mat2.h5ad	atac		snATAC-seq peak matrix (nuclei x peaks)
+data/ATAC/proj_peaks2_clean	atac	ArrowFiles,GroupCoverages	ArchR project without ArrowFiles/ and GroupCoverages/ (no fragments): cell metadata, peak set, motif annotations, embeddings
+results/MCFA/adata.h5mu	mcfa		MCFA input: pseudobulk profiles per sample and cell type (MuData); every MCFA model is fitted from it
+results/MCFA/loadings~hvg~5.csv	mcfa		Main MCFA model (HVGs, 5 factors): MOFA model file, factor scores and loadings
+results/MCFA/model~hvg~5.h5ad	mcfa		Main MCFA model (HVGs, 5 factors): MOFA model file, factor scores and loadings
+results/MCFA/scores~hvg~5.csv	mcfa		Main MCFA model (HVGs, 5 factors): MOFA model file, factor scores and loadings
+results/MCFA/widescores~hvg~5.csv	mcfa		Main MCFA model (HVGs, 5 factors): MOFA model file, factor scores and loadings
+data/ATAC/cell_clusters.csv	inputs		ATAC cluster of every nucleus of the clean ArchR project
+data/GWAS/carma_variants_canonical_1bp_hg38.tsv	inputs		Fine-mapped kidney function GWAS variants and GTEx kidney eQTLs
+data/GWAS/gtex_kidney_eqtl_pairs_clean.tsv.gz	inputs		Fine-mapped kidney function GWAS variants and GTEx kidney eQTLs
+data/RNA/SoupX/K1/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K100/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K101/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K11/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K12/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K14/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K16/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K17/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K19/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K2/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K25/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K26/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K29/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K3/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K30/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K31/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K32/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K33/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K34/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K35/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K36/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K37/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K38/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K40/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K41/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K42/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K43/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K46/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K48/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K49/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K5/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K50/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K52/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K53/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K54/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K55/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K56/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K58/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K59/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K6/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K61/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K62/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K67/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K68/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K70/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K71/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K73/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K74/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K75/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K76/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K77/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K78/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K79/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K82/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K84/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K89/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K92/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K93/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K94/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K95/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K97/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K98/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/SoupX/K99/rho.txt	inputs		SoupX contamination fraction per sample
+data/RNA/features.tsv.gz	inputs		Cell Ranger gene list (Ensembl ID, symbol) of the reference used for every sample
+data/RNA/soupProfile	inputs		SoupX soup profiles
+data/RelA_KO/DESEQ2.EC_AB.versus.EC_AA.txt	inputs		RelA knockout bulk RNA-seq (DESeq2 results, TMM-normalised counts)
+data/RelA_KO/post_TMM.txt	inputs		RelA knockout bulk RNA-seq (DESeq2 results, TMM-normalised counts)
+data/metadata/Supplementary Data 1.csv	inputs		Sample metadata (Supplementary Data 1)
+data/xenium/pseudobulk_mcfa_view_unfiltered.h5ad	inputs		Xenium pseudobulks and panel genes
+data/xenium/pseudobulk_nuclear_mcfa_view_unfiltered.h5ad	inputs		Xenium pseudobulks and panel genes
+data/xenium/xenium_panel_genes.csv	inputs		Xenium pseudobulks and panel genes
+results/ATAC/PT_aPT_pseudobulk/counts.csv.gz	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/ATAC/PT_aPT_pseudobulk/samples.csv	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/ATAC/enrich_motifs.rds	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/ATAC/level1_marker_ulm_scores.csv	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/ATAC/level2_marker_ulm_scores.csv	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/ATAC/pt_cluster_qc_cell_metrics.csv	processed		snATAC-seq processed tables (from the ArchR arrow files)
+results/MCFA/loadings~liana_hvg~5.csv	processed		MCFA models of ligand-receptor views (LIANA): loadings and factor scores
+results/MCFA/widescores~liana_hvg~5.csv	processed		MCFA models of ligand-receptor views (LIANA): loadings and factor scores
+results/ambient/mcfa/loadings~soupx~masked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/loadings~soupx~unmasked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/loadings~uncorrected~unmasked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/model~soupx~masked.h5ad	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/widescores~soupx~masked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/widescores~soupx~unmasked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/mcfa/widescores~uncorrected~unmasked.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/pseudobulk_uncorrected.csv.gz	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/ambient/pseudobulk_uncorrected_umis.csv	processed		Ambient RNA analysis from the uncorrected Cell Ranger matrices
+results/composition/clr~level2~atlas.csv	processed		Cell type composition
+results/composition/prop~level2~atlas.csv	processed		Cell type composition
+results/glue/all/atac_cluster_rna_level2_knn_enrichment.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/all/coembedding_umap.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/all/dpt_rna_atac_knn_summary.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/all/rna_level2_atac_cluster_knn_composition.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/no_control_AKI_no_pt_C5/atac_cluster_rna_level2_knn_enrichment.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/no_control_AKI_no_pt_C5/coembedding.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/glue/no_control_AKI_no_pt_C5/coembedding_umap.csv	processed		GLUE RNA-ATAC coembedding (GPU)
+results/metadata/sample_metadata_companion.csv	processed		Sample metadata companion table
+results/rebuttal/expression.csv	processed		Marker expression summary (from the Seurat object)
+results/seurat/markers/findallmarkers_res_0.2.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/PT_aPT_pseudobulk/counts.csv.gz	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/PT_aPT_pseudobulk/samples.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/level2_marker_expression.rds	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_level1.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_level2.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_res_0.2.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_res_0.4.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_res_0.6.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findallmarkers_res_2.0.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findmarkers_level2_aPT_vs_PT.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/markers/findmarkers_level2_dPT_excluding_PT_aPT.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/metadata.csv	processed		snRNA-seq processed tables (from the Seurat object)
+results/seurat/subset_high_quality/umap_embeddings.csv	processed		snRNA-seq processed tables (from the Seurat object)
+data/external/KPMP/snRNA.h5ad	external		KPMP snRNA-seq atlas v2 (h5ad), obtained from the KPMP data repository *[TODO: download URL]*
+data/external/KPMP_snRNA_celltype_2_markers.csv	external		KPMP subclass level 2 marker genes, obtained from KPMP *[TODO: download URL]*

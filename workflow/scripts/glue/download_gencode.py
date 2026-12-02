@@ -6,7 +6,7 @@ else:
         "https://ftp.ebi.ac.uk/pub/databases/gencode/Gencode_human/"
         "release_38/gencode.v38.primary_assembly.annotation.gtf.gz"
     )
-    out_path = "data/reference/gencode.v38.primary_assembly.annotation.gtf.gz"
+    out_path = "results/reference/gencode.v38.primary_assembly.annotation.gtf.gz"
 
 import gzip
 import os

@@ -1,6 +1,6 @@
 rule clr:
     input:
-        adata = config['input']
+        adata = ancient(config['input'])
     output:
         clr_csv = 'results/composition/clr~{annotation}~{subset}.csv',
         prop_csv = 'results/composition/prop~{annotation}~{subset}.csv',

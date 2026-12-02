@@ -1,22 +1,38 @@
 if (exists("snakemake")) {
   loadings_path <- snakemake@input[["loadings"]]
   centering_means_path <- snakemake@input[["centering_means"]]
+  # The data rule (no pdf output) selects the genes and writes the plotted table as csv; the plot rule
+  # draws from that csv
+  csv_in <- snakemake@input[["csv"]]
+  csv_path <- snakemake@output[["csv"]]
   pdf_path <- snakemake@output[["pdf"]]
-  png_path <- snakemake@output[["png"]]
   factor_name <- snakemake@params[["factor"]]
-  top_n <- as.integer(snakemake@params[["top_n"]])
+  top_n_by_view <- unlist(snakemake@params[["top_n_by_view"]])
   centering_group <- snakemake@params[["centering_group"]]
   view_order <- unlist(snakemake@params[["views"]])
+  panel_groups <- snakemake@params[["panel_groups"]]
+  rel_widths <- unlist(snakemake@params[["rel_widths"]])
+  width_cm <- snakemake@params[["width"]]
+  height_cm <- snakemake@params[["height"]]
+  font_size <- snakemake@params[["font_size"]]
 } else {
   loadings_path <- "results/MCFA/loadings~hvg~5.csv"
   centering_means_path <- "results/MCFA/centering_means~hvg~5.csv"
-  pdf_path <- "plots/figures/Figure3/3a_toploadings_dotplot.pdf"
-  png_path <- "plots/figures/Figure3/3a_toploadings_dotplot.png"
+  csv_in <- NULL
+  csv_path <- "results/figures/Figure3/Fig3a_loadings.csv"
+  pdf_path <- NULL
   factor_name <- "Factor1"
-  top_n <- 10L
+  top_n_by_view <- c(PT = 20L, DCT = 10L, PEC = 10L, TAL = 10L, CNT_PC = 10L, Stromal = 10L)
   centering_group <- "group1"
   view_order <- c("PT", "DCT", "PEC", "TAL", "CNT_PC", "Stromal")
+  panel_groups <- list("PT", c("DCT", "PEC"), c("TAL", "CNT_PC"), "Stromal")
+  rel_widths <- c(1.16, 1, 1, 0.88)
+  width_cm <- 17
+  height_cm <- 7.5
+  font_size <- 7
 }
+# Each panel group is one column
+panel_groups <- lapply(panel_groups, unlist)
 
 suppressPackageStartupMessages({
   library(dplyr)
@@ -35,172 +51,177 @@ read_table_with_optional_index <- function(path) {
   tbl
 }
 
-require_columns <- function(tbl, required_columns, file_label) {
-  missing_columns <- setdiff(required_columns, names(tbl))
-  if (length(missing_columns) > 0L) {
-    stop(
-      file_label,
-      " is missing required columns: ",
-      paste(missing_columns, collapse = ", "),
-      call. = FALSE
+if (is.null(csv_in)) {
+  loadings <- read_table_with_optional_index(loadings_path)
+  centering_means <- read_table_with_optional_index(centering_means_path)
+
+  factor_loadings <- loadings %>%
+    dplyr::filter(.data$Factor == factor_name, .data$view %in% view_order) %>%
+    dplyr::mutate(
+      view = factor(.data$view, levels = view_order),
+      gene = as.character(.data$variable)
     )
-  }
-}
 
-loadings <- read_table_with_optional_index(loadings_path)
-centering_means <- read_table_with_optional_index(centering_means_path)
+  selected_genes <- factor_loadings %>%
+    dplyr::mutate(abs_loading = abs(.data$Loading)) %>%
+    dplyr::group_by(.data$view) %>%
+    dplyr::group_modify(~ dplyr::slice_max(
+      .x,
+      order_by = .x$abs_loading,
+      n = top_n_by_view[[as.character(.y$view)]],
+      with_ties = FALSE
+    )) %>%
+    dplyr::ungroup() %>%
+    dplyr::arrange(.data$view, dplyr::desc(.data$Loading), .data$gene) %>%
+    dplyr::mutate(
+      source_view = as.character(.data$view),
+      gene_id = paste(.data$source_view, .data$gene, sep = ":"),
+      source_loading = .data$Loading
+    ) %>%
+    dplyr::select(dplyr::all_of(c("source_view", "gene", "gene_id", "source_loading")))
 
-require_columns(loadings, c("view", "variable", "Factor", "Loading"), "Loadings file")
-require_columns(
-  centering_means,
-  c("view", "variable", "group", "centering_mean"),
-  "Centering means file"
-)
+  centering_means <- centering_means %>%
+    dplyr::filter(.data$group == centering_group, .data$view %in% view_order) %>%
+    dplyr::mutate(gene = strip_view_prefix(.data$variable)) %>%
+    dplyr::select(dplyr::all_of(c("view", "gene", "centering_mean")))
 
-factor_loadings <- loadings %>%
-  dplyr::filter(.data$Factor == factor_name, .data$view %in% view_order) %>%
-  dplyr::mutate(
-    view = factor(.data$view, levels = view_order),
-    gene = as.character(.data$variable)
+  plot_data <- selected_genes %>%
+    dplyr::left_join(
+      factor_loadings %>%
+        dplyr::select(dplyr::all_of(c("view", "gene", "Loading"))),
+      by = "gene",
+      relationship = "many-to-many"
+    ) %>%
+    dplyr::left_join(
+      centering_means,
+      by = c("view", "gene")
+    ) %>%
+    dplyr::mutate(
+      source_view = factor(.data$source_view, levels = view_order),
+      view = factor(.data$view, levels = view_order),
+      gene_id = factor(.data$gene_id, levels = rev(unique(selected_genes$gene_id)))
+    )
+  readr::write_csv(
+    dplyr::select(plot_data, dplyr::all_of(c("source_view", "gene", "gene_id", "source_loading",
+                                              "view", "Loading", "centering_mean"))),
+    csv_path
   )
-
-if (nrow(factor_loadings) == 0L) {
-  stop("No loadings found for ", factor_name, " in selected views.", call. = FALSE)
+} else {
+  # Plotted table as written above: one row per selected gene and view, in plotted gene order
+  plot_data <- read.csv(csv_in, check.names = FALSE)
+  selected_genes <- dplyr::distinct(plot_data, .data$source_view, .data$gene, .data$gene_id, .data$source_loading)
+  plot_data <- plot_data %>%
+    dplyr::mutate(
+      source_view = factor(.data$source_view, levels = view_order),
+      view = factor(.data$view, levels = view_order),
+      gene_id = factor(.data$gene_id, levels = rev(unique(selected_genes$gene_id)))
+    )
 }
-
-missing_loading_views <- setdiff(view_order, unique(as.character(factor_loadings$view)))
-if (length(missing_loading_views) > 0L) {
-  stop(
-    "Missing selected views in loadings file: ",
-    paste(missing_loading_views, collapse = ", "),
-    call. = FALSE
-  )
-}
-
-selected_genes <- factor_loadings %>%
-  dplyr::mutate(abs_loading = abs(.data$Loading)) %>%
-  dplyr::group_by(.data$view) %>%
-  dplyr::slice_max(order_by = .data$abs_loading, n = top_n, with_ties = FALSE) %>%
-  dplyr::ungroup() %>%
-  dplyr::arrange(.data$view, dplyr::desc(.data$Loading), .data$gene) %>%
-  dplyr::mutate(
-    source_view = as.character(.data$view),
-    gene_id = paste(.data$source_view, .data$gene, sep = ":"),
-    source_loading = .data$Loading
-  ) %>%
-  dplyr::select(dplyr::all_of(c("source_view", "gene", "gene_id", "source_loading")))
-
-if (nrow(selected_genes) != length(view_order) * top_n) {
-  stop(
-    "Expected ",
-    length(view_order) * top_n,
-    " selected genes, but found ",
-    nrow(selected_genes),
-    ".",
-    call. = FALSE
-  )
-}
-
-centering_means <- centering_means %>%
-  dplyr::filter(.data$group == centering_group, .data$view %in% view_order) %>%
-  dplyr::mutate(gene = strip_view_prefix(.data$variable)) %>%
-  dplyr::select(dplyr::all_of(c("view", "gene", "centering_mean")))
-
-if (nrow(centering_means) == 0L) {
-  stop("No centering means found for group ", centering_group, ".", call. = FALSE)
-}
-
-plot_data <- selected_genes %>%
-  dplyr::left_join(
-    factor_loadings %>%
-      dplyr::select(dplyr::all_of(c("view", "gene", "Loading"))),
-    by = "gene",
-    relationship = "many-to-many"
-  ) %>%
-  dplyr::filter(.data$view %in% view_order) %>%
-  dplyr::left_join(
-    centering_means,
-    by = c("view", "gene")
-  ) %>%
-  dplyr::mutate(
-    source_view = factor(.data$source_view, levels = view_order),
-    view = factor(.data$view, levels = view_order),
-    gene_id = factor(.data$gene_id, levels = rev(unique(selected_genes$gene_id)))
-  )
-
-missing_centering <- plot_data %>%
-  dplyr::filter(is.na(.data$centering_mean)) %>%
-  dplyr::distinct(.data$view, .data$gene)
-
-if (nrow(missing_centering) > 0L) {
-  stop(
-    "Missing centering means for ",
-    nrow(missing_centering),
-    " selected view/gene combinations.",
-    call. = FALSE
-  )
-}
+if (is.null(pdf_path)) quit(save = "no")
 
 max_abs_loading <- max(abs(plot_data$Loading), na.rm = TRUE)
 gene_labels <- stats::setNames(selected_genes$gene, selected_genes$gene_id)
 
-p_dot <- ggplot2::ggplot(
-  plot_data,
-  ggplot2::aes(x = .data$view, y = .data$gene_id)
-) +
-  ggplot2::geom_point(
-    ggplot2::aes(size = .data$centering_mean, color = .data$Loading),
-    alpha = 0.9
+make_panel <- function(panel_views) {
+  ggplot2::ggplot(
+    # Keep every view on the x axis, also where none of the column's genes has a loading (e.g. masked genes)
+    droplevels(dplyr::filter(plot_data, .data$source_view %in% panel_views)) %>%
+      dplyr::mutate(view = factor(as.character(.data$view), levels = view_order)),
+    ggplot2::aes(x = .data$view, y = .data$gene_id)
   ) +
-  ggplot2::facet_grid(
-    rows = ggplot2::vars(.data$source_view),
-    scales = "free_y",
-    space = "free_y"
-  ) +
-  ggplot2::scale_y_discrete(labels = gene_labels) +
-  ggplot2::scale_color_gradient2(
-    low = "blue",
-    mid = "white",
-    high = "red",
-    midpoint = 0,
-    limits = c(-max_abs_loading, max_abs_loading),
-    name = "Loading"
-  ) +
-  ggplot2::scale_size_continuous(
-    range = c(1, 6),
-    name = "Mean log1p"
-  ) +
-  ggplot2::labs(x = NULL, y = NULL) +
-  ggplot2::theme_classic(base_size = 10) +
-  ggplot2::theme(
-    axis.text.x = ggplot2::element_text(angle = 45, hjust = 1, vjust = 1, size = 9),
-    axis.text.y = ggplot2::element_text(size = 7),
-    panel.spacing.y = grid::unit(5, "mm"),
-    strip.background = ggplot2::element_blank(),
-    legend.position = "right"
-  )
-
-if (!exists("snakemake")) {
-  dir.create(dirname(pdf_path), recursive = TRUE, showWarnings = FALSE)
-  dir.create(dirname(png_path), recursive = TRUE, showWarnings = FALSE)
+    ggplot2::geom_point(
+      ggplot2::aes(size = .data$centering_mean, color = .data$Loading),
+      alpha = 0.9
+    ) +
+    ggplot2::facet_grid(
+      rows = ggplot2::vars(.data$source_view),
+      scales = "free_y",
+      space = "free_y"
+    ) +
+    ggplot2::scale_x_discrete(drop = FALSE) +
+    ggplot2::scale_y_discrete(labels = gene_labels) +
+    ggplot2::scale_color_gradient2(
+      low = "blue",
+      mid = "white",
+      high = "red",
+      midpoint = 0,
+      limits = c(-max_abs_loading, max_abs_loading),
+      name = "Loading"
+    ) +
+    ggplot2::scale_size_continuous(
+      range = c(0.5, 3),
+      limits = range(plot_data$centering_mean),
+      name = "Mean log1p"
+    ) +
+    ggplot2::guides(
+      size = ggplot2::guide_legend(order = 1),
+      color = ggplot2::guide_colourbar(
+        order = 2,
+        barheight = grid::unit(14, "mm"),
+        barwidth = grid::unit(3, "mm")
+      )
+    ) +
+    ggplot2::labs(x = NULL, y = NULL) +
+    ggplot2::theme_classic(base_size = font_size) +
+    ggplot2::theme(
+      text = ggplot2::element_text(family = "Arial"),
+      axis.text.x = ggplot2::element_text(angle = 90, hjust = 1, vjust = 0.5, size = font_size),
+      axis.text.y = ggplot2::element_text(size = font_size),
+      panel.spacing.y = grid::unit(2, "mm"),
+      strip.background = ggplot2::element_blank(),
+      strip.text = ggplot2::element_text(size = font_size, colour = "grey50", margin = ggplot2::margin(0, 0, 0, 1)),
+      plot.margin = ggplot2::margin(2, 1, 2, 1),
+      legend.text = ggplot2::element_text(size = font_size),
+      legend.key.size = grid::unit(3, "mm")
+    )
 }
 
-plot_width <- 4
-plot_height <- max(10, 0.18 * nrow(selected_genes))
+# Fix the physical height of every facet panel so rows have the same pitch in
+# all columns; a trailing null-height row pushes the plot to the top of its cell.
+row_pitch_mm <- 3
+fix_panel_heights <- function(p, panel_views) {
+  g <- ggplot2::ggplotGrob(p)
+  panel_rows <- sort(unique(g$layout$t[grepl("^panel", g$layout$name)]))
+  n_rows <- vapply(
+    panel_views,
+    function(v) sum(selected_genes$source_view == v),
+    numeric(1)
+  )
+  g$heights[panel_rows] <- grid::unit(n_rows * row_pitch_mm, "mm")
+  gtable::gtable_add_rows(g, grid::unit(1, "null"))
+}
+
+panels <- lapply(panel_groups, make_panel)
+n_panels <- length(panels)
+dot_legend <- cowplot::get_legend(
+  panels[[n_panels]] + ggplot2::theme(legend.box = "horizontal")
+)
+no_legend <- ggplot2::theme(legend.position = "none")
+panels[[1]] <- panels[[1]] +
+  ggplot2::theme(plot.margin = ggplot2::margin(2, 1, 2, 4, unit = "mm"))
+columns <- lapply(seq_len(n_panels), function(i) {
+  fix_panel_heights(panels[[i]] + no_legend, panel_groups[[i]])
+})
+# The legend sits under the last column
+columns[[n_panels]] <- cowplot::plot_grid(
+  columns[[n_panels]],
+  dot_legend,
+  ncol = 1,
+  rel_heights = c(0.6, 0.4)
+)
+
+p_dot <- cowplot::plot_grid(
+  plotlist = columns,
+  nrow = 1,
+  rel_widths = rel_widths
+)
 
 ggplot2::ggsave(
   filename = pdf_path,
   plot = p_dot,
-  width = plot_width,
-  height = plot_height,
-  units = "in"
-)
-
-ggplot2::ggsave(
-  filename = png_path,
-  plot = p_dot,
-  width = plot_width,
-  height = plot_height,
-  units = "in",
-  dpi = 300
+  width = width_cm,
+  height = height_cm,
+  units = "cm",
+  device = grDevices::cairo_pdf,
+  family = "Arial"
 )

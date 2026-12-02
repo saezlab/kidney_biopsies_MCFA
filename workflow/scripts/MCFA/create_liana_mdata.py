@@ -1,5 +1,6 @@
 # 26.04.2023 - Charlotte Boys
 # Updated 09.07.2026 - Charlotte Boys
+# Updated 02.12.2026: only disease is stored (create_mdata.py no longer adds other clinical columns)
 
 # %% Import libraries
 import scanpy as sc
@@ -26,15 +27,7 @@ mdata = li.multi.lrs_to_views(
     adata,
     sample_key=sample_key,
     score_key="magnitude_rank",
-    obs_keys=[
-        "disease",
-        "sex",
-        "IFTA",
-        "corticosteroids",
-        "classification",
-        "jm_slope",
-        "immediate_slope",
-    ],
+    obs_keys=["disease"],
     lr_prop=0.1,
     lrs_per_sample=20,
     lrs_per_view=20,

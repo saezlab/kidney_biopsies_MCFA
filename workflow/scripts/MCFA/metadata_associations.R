@@ -1,44 +1,53 @@
-library(ggplot2)
 library(dplyr)
 library(tidyr)
-library(reshape2)
-library(stats)
 
 if (exists("snakemake")){
   factors_obs_path <- snakemake@input$factors_obs
+  ages_path <- snakemake@input$ages
+  # "exact": exact age at biopsy (not published); "group": rank of the Supplementary Data 1 age group (published)
+  age <- if (is.null(snakemake@params$age)) "exact" else snakemake@params$age
   metadata_pearson_correlations <- snakemake@output$metadata_pearson_correlations
   metadata_anova <- snakemake@output$metadata_anova
   clr_pearson_correlations <- snakemake@output$clr_pearson_correlations
 } else {
   factors_obs_path <- "results/MCFA/factors_obs~all~5.csv"
+  ages_path <- "results/metadata/sample_metadata_exact_ages.csv"
+  age <- "exact"
   metadata_pearson_correlations <- "results/MCFA/metadata_pearson_correlations.csv"
   metadata_anova <- "results/MCFA/metadata_anova.csv"
   clr_pearson_correlations <- "results/MCFA/clr_pearson_correlations.csv"
 }
+stopifnot("params age must be 'exact' or 'group'" = age %in% c("exact", "group"))
 df <- read.csv(factors_obs_path)
-#df$disease[stringr::str_detect(df$Sample, "KB")] <- "control_KPMP"
+if (age == "exact") {
+  # Exact age at biopsy is not in the published metadata; it is joined from the private table by sample
+  ages <- read.csv(ages_path)[, c("sample", "age_at_biopsy")]
+  stopifnot("factor table already has age_at_biopsy" = !"age_at_biopsy" %in% names(df),
+            "duplicated samples in the age table" = !anyDuplicated(ages$sample),
+            "samples without an age row" = all(df$Sample %in% ages$sample))
+  df$age_at_biopsy <- ages$age_at_biopsy[match(df$Sample, ages$sample)]
+} else {
+  # Ordered age group of Supplementary Data 1 as its rank (0, 1, 2), tested like the exact age (Pearson, same FDR family)
+  age_levels <- c("<40", "40-59", ">=60")
+  stopifnot("factor table has no age_group" = "age_group" %in% names(df),
+            "unknown age group" = all(is.na(df$age_group) | df$age_group %in% age_levels))
+  df$age_group_rank <- match(df$age_group, age_levels) - 1
+}
 
 # Make empty strings explicitly NAs, and one-hot encode "disease" (Group) column
 df <- df %>%
   mutate(across(where(is.character), ~na_if(.x, ""))) %>%
-  mutate(disease = ifelse(disease == "IgA", "IgAN", disease)) %>%
+  mutate(disease_progression = na_if(disease_progression, "not classifiable")) %>%
   mutate(value = TRUE)  %>% spread(disease, value,  fill = FALSE )
-
-colnames(df) <- stringr::str_remove(colnames(df), "X[:digit:]+_")
 
 # Define which columns are factor scores and which are metadata
 factor_columns <- c("Factor1", "Factor2", "Factor3", "Factor4","Factor5")
 metadata_columns <- c("control", "control_AKI", "DN", "FSGS", "TIN", "IgAN", "MN",
-                      "age_at_biopsy", "sex", "IFTA", "prop_gs",
+                      if (age == "exact") "age_at_biopsy" else "age_group_rank", "sex_clinical", "IFTA", "prop_gs",
                       "ace_inhibition", "angiotensin_ii_inhibition",
-                      "statin", "corticosteroids",  "dialysis",
-                      "transplant", "egfr_at_time_of_biopsy", "proteinuria_around_biopsy",
-                      "jm_slope", "classification")
-                      
-if (length(missing_metadata_columns) > 0) {
-  message("Skipping missing metadata columns: ", paste(missing_metadata_columns, collapse = ", "))
-}
-metadata_columns <- intersect(metadata_columns, colnames(df))
+                      "statin", "corticosteroids_clinical",  "dialysis",
+                      "transplant", "egfr_at_biopsy_final", "proteinuria_at_biopsy_final_gg",
+                      "eGFR_slope_plot", "disease_progression")
 
 # Separate continuous and categorical metadata
 continuous_metadata <- metadata_columns[sapply(df[metadata_columns], is.numeric)]
@@ -50,10 +59,8 @@ corr_results <- data.frame(Factor=character(), Metadata=character(), Correlation
 
 for (factor in factor_columns) {
   for (meta in continuous_metadata) {
-    if (sum(!is.na(df[[factor]])) > 1 & sum(!is.na(df[[meta]])) > 1) {
-      test <- cor.test(df[[factor]], df[[meta]], use="complete.obs", method="pearson")
-      corr_results <- rbind(corr_results, data.frame(Factor=factor, Metadata=meta, Correlation=test$estimate, P_value=test$p.value))
-    }
+    test <- cor.test(df[[factor]], df[[meta]], use="complete.obs", method="pearson")
+    corr_results <- rbind(corr_results, data.frame(Factor=factor, Metadata=meta, Correlation=test$estimate, P_value=test$p.value))
   }
 }
 # Apply FDR correction for Pearson correlation p-values
@@ -65,10 +72,8 @@ clr_results <- data.frame(Factor=character(), Metadata=character(), Correlation=
 
 for (factor in factor_columns) {
   for (meta in clr_metadata) {
-    if (sum(!is.na(df[[factor]])) > 1 & sum(!is.na(df[[meta]])) > 1) {
-      test <- cor.test(df[[factor]], df[[meta]], use="complete.obs", method="pearson")
-      clr_results <- rbind(clr_results, data.frame(Factor=factor, Metadata=meta, Correlation=test$estimate, P_value=test$p.value))
-    }
+    test <- cor.test(df[[factor]], df[[meta]], use="complete.obs", method="pearson")
+    clr_results <- rbind(clr_results, data.frame(Factor=factor, Metadata=meta, Correlation=test$estimate, P_value=test$p.value))
   }
 }
 # Apply FDR correction for Pearson correlation p-values
@@ -82,17 +87,15 @@ for (factor in factor_columns) {
   for (meta in categorical_metadata) {
     print(meta)
     print(factor)
-    if (length(unique(df[[meta]])) > 1) { # Ensure multiple groups exist
-      model <- aov(df[[factor]] ~ as.factor(df[[meta]]), data=df, na.action = na.exclude)
-      test <- summary(model)
-      p_value <- test[[1]][["Pr(>F)"]][1]
-      f_statistic <- test[[1]][["F value"]][1]
-      degrees_freedom <- test[[1]][['Df']][1]
-      anova_results <- rbind(anova_results, data.frame(Factor=factor, Metadata=meta, F_statistic=f_statistic, P_value=p_value, Degrees_freedom = degrees_freedom))
-    }
+    model <- aov(df[[factor]] ~ as.factor(df[[meta]]), data=df, na.action = na.exclude)
+    test <- summary(model)
+    p_value <- test[[1]][["Pr(>F)"]][1]
+    f_statistic <- test[[1]][["F value"]][1]
+    degrees_freedom <- test[[1]][['Df']][1]
+    anova_results <- rbind(anova_results, data.frame(Factor=factor, Metadata=meta, F_statistic=f_statistic, P_value=p_value, Degrees_freedom = degrees_freedom))
   }
 }
-# Apply FDR correction for Chi-square test p-values
+# Apply FDR correction for ANOVA p-values
 anova_results$Adjusted_P_value <- p.adjust(anova_results$P_value, method="fdr")
 anova_results$annotation <- ifelse(anova_results$Adjusted_P_value < 0.05, "∗", "")
 

@@ -24,18 +24,6 @@ rule run_scDblFinder:
     script:
         "../scripts/seurat/run_scDblFinder.R"
 
-rule qc_plots:
-    input:
-        rds="results/seurat/sce~{sample}.rds",
-        flag="results/seurat/flags/scDblFinder~{sample}.txt"
-    output:
-        plot="plots/seurat/qc~{sample}.pdf"
-    wildcard_constraints:
-        sample="|".join(config["rna_samples"])
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/qc_plots.R"
 
 rule merge_pass_qc_seurat:
     input:
@@ -81,93 +69,6 @@ rule find_markers:
     script:
         "../scripts/seurat/find_markers.R"
 
-rule plot_umap_resolution:
-    input:
-        umap="results/seurat/umap_embeddings.csv",
-        metadata="results/seurat/metadata.csv"
-    output:
-        plot="plots/seurat/umap_res_{resolution}.pdf"
-    params:
-        resolution="{resolution}"
-    wildcard_constraints:
-        resolution=r"\d+\.\d+"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_umap_resolution.R"
-
-rule plot_umap_sct_resolutions:
-    input:
-        umap="results/seurat/umap_embeddings.csv",
-        metadata="results/seurat/metadata.csv"
-    output:
-        plot="plots/seurat/annotation/umap_sct_resolutions.pdf"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_umap_sct_resolutions.R"
-
-rule plot_umap_main_class_annotations:
-    input:
-        umap="results/seurat/umap_embeddings.csv",
-        annotation_csv="config/biopsydata_withkpmp_final_annotations(in).csv"
-    output:
-        plot="plots/seurat/annotation/umap_main_class_annotations.pdf"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_umap_main_class_annotations.R"
-
-rule plot_main_class_proportions_by_sct_cluster:
-    input:
-        metadata="results/seurat/metadata.csv",
-        annotation_csv="config/biopsydata_withkpmp_final_annotations(in).csv"
-    output:
-        plot="plots/seurat/annotation/main_class_proportions_by_sct_res_0_2.pdf"
-    params:
-        cluster_column="SCT_snn_res.0.2"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_main_class_proportions_by_sct_cluster.R"
-
-rule plot_qc_metrics_by_sct_cluster:
-    input:
-        metadata="results/seurat/metadata.csv"
-    output:
-        plot="plots/seurat/annotation/qc_metrics_by_sct_res_0_2.pdf"
-    params:
-        cluster_column="SCT_snn_res.0.2"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_qc_metrics_by_sct_cluster.R"
-
-rule plot_cluster_proportions_by_metadata:
-    input:
-        metadata="results/seurat/metadata.csv",
-        patient_metadata="data/metadata/patient_metadata_EDA.csv"
-    output:
-        plot="plots/seurat/exploratory/cluster_5_8_proportions_by_age_egfr.pdf"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_cluster_proportions_by_metadata.R"
-
-rule plot_markers_dotplot:
-    input:
-        rds="results/seurat/sct_harmony.rds",
-        csv="results/seurat/markers/findallmarkers_res_{resolution}.csv"
-    output:
-        plot="plots/seurat/dotplot_res_{resolution}.pdf"
-    params:
-        resolution="{resolution}"
-    wildcard_constraints:
-        resolution=r"\d+\.\d+"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_markers_dotplot.R"
 
 rule run_sct_harmony_clustering_subset:
     input:
@@ -193,64 +94,6 @@ rule run_sct_harmony_clustering_subset:
     script:
         "../scripts/seurat/run_sct_harmony_clustering_subset.R"
 
-rule plot_subset_umap_sct_resolutions:
-    input:
-        umap="results/seurat/subset_{subset}/umap_embeddings.csv",
-        metadata="results/seurat/subset_{subset}/metadata.csv"
-    output:
-        plot="plots/seurat/subset_{subset}/umap_sct_resolutions.pdf"
-    wildcard_constraints:
-        subset="|".join(config.get("sct_subsets", {}).keys()) if config.get("sct_subsets", {}) else "(?!)"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_umap_sct_resolutions.R"
-
-
-rule plot_subset_umap_main_class_annotations:
-    input:
-        umap="results/seurat/subset_{subset}/umap_embeddings.csv",
-        annotation_csv="config/biopsydata_withkpmp_final_annotations(in).csv"
-    output:
-        plot="plots/seurat/subset_{subset}/umap_main_class_annotations.pdf"
-    wildcard_constraints:
-        subset="|".join(config.get("sct_subsets", {}).keys()) if config.get("sct_subsets", {}) else "(?!)"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_umap_main_class_annotations.R"
-
-
-rule plot_subset_qc_metrics_by_sct_cluster:
-    input:
-        metadata="results/seurat/subset_{subset}/metadata.csv"
-    output:
-        plot="plots/seurat/subset_{subset}/qc_metrics_by_sct_res_{resolution}.pdf"
-    params:
-        cluster_column=lambda wildcards: "SCT_snn_res." + wildcards.resolution.replace("_", ".")
-    wildcard_constraints:
-        subset="|".join(config.get("sct_subsets", {}).keys()) if config.get("sct_subsets", {}) else "(?!)",
-        resolution=r"\d+_\d+"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_qc_metrics_by_sct_cluster.R"
-
-
-rule plot_subset_main_class_proportions_by_sct_cluster:
-    input:
-        metadata="results/seurat/subset_{subset}/metadata.csv",
-        annotation_csv="config/biopsydata_withkpmp_final_annotations(in).csv"
-    output:
-        plot="plots/seurat/subset_{subset}/main_class_proportions_by_sct_res_0_6.pdf"
-    params:
-        cluster_column="SCT_snn_res.0.6"
-    wildcard_constraints:
-        subset="|".join(config.get("sct_subsets", {}).keys()) if config.get("sct_subsets", {}) else "(?!)"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_main_class_proportions_by_sct_cluster.R"
 
 rule find_subset_markers:
     input:
@@ -267,21 +110,6 @@ rule find_subset_markers:
     script:
         "../scripts/seurat/find_markers.R"
 
-rule plot_subset_markers_dotplot:
-    input:
-        rds="results/seurat/subset_{subset}/sct_harmony.rds",
-        csv="results/seurat/subset_{subset}/markers/findallmarkers_res_{resolution}.csv"
-    output:
-        plot="plots/seurat/subset_{subset}/dotplot_res_{resolution}.pdf"
-    params:
-        resolution="{resolution}"
-    wildcard_constraints:
-        subset="|".join(config.get("sct_subsets", {}).keys()) if config.get("sct_subsets", {}) else "(?!)",
-        resolution=r"\d+\.\d+"
-    container:
-        config["containers"]["seurat"]
-    script:
-        "../scripts/seurat/plot_markers_dotplot.R"
 
 rule find_celltype_markers:
     input:
@@ -311,6 +139,26 @@ rule find_level2_markers:
     script:
         "../scripts/seurat/find_celltype_markers.R"
 
+# SCT expression of the top level-2 markers per annotated nucleus: what Extended Data Fig 1d needs from the
+# Seurat object (published instead of the object)
+rule level2_marker_expression:
+    input:
+        rds="results/seurat/subset_high_quality/sct_harmony.rds",
+        markers_csv="results/seurat/subset_high_quality/markers/findallmarkers_level2.csv",
+        annotation_csv="config/RNA_level1_annotations.csv"
+    output:
+        rds="results/seurat/subset_high_quality/level2_marker_expression.rds"
+    params:
+        cluster_column="SCT_snn_res.0.6",
+        level1_column="level1",
+        level2_column="level2",
+        top_n=3
+    container:
+        config["containers"]["seurat"]
+    script:
+        "../scripts/seurat/level2_marker_expression.R"
+
+
 rule find_dpt_markers_excluding_pt_apt:
     input:
         rds="results/seurat/subset_high_quality/sct_harmony.rds",
@@ -325,6 +173,17 @@ rule find_dpt_markers_excluding_pt_apt:
         config["containers"]["seurat"]
     script:
         "../scripts/seurat/find_target_markers_excluding_groups.R"
+
+rule find_apt_vs_pt_level2_marker_genes:
+    input:
+        rds="results/seurat/subset_high_quality/sct_harmony.rds",
+        metadata="results/seurat/subset_high_quality/metadata_annotations.csv"
+    output:
+        csv="results/seurat/subset_high_quality/markers/findmarkers_level2_aPT_vs_PT.csv"
+    container:
+        config["containers"]["seurat"]
+    script:
+        "../scripts/seurat/find_apt_vs_pt_level2_marker_genes.R"
 
 rule annotate_high_quality_metadata:
     input:
@@ -366,3 +225,43 @@ rule export_raw_counts_h5ad:
         config["containers"]["scanpy"]
     script:
         "../scripts/seurat/export_raw_counts_h5ad.py"
+
+
+# PT versus aPT differential expression: limma-voom on donor x state pseudobulks,
+# the RNA counterpart of the pseudobulk DA test in ATAC.smk.
+rule pt_apt_rna_pseudobulk:
+    """Sum SoupX-corrected PT and aPT counts per donor and state, without the control_AKI samples."""
+    input:
+        h5ad="results/seurat/subset_high_quality/adata_20260717.h5ad",
+        metadata=ancient("results/metadata/sample_metadata_public.csv")
+    output:
+        counts="results/seurat/subset_high_quality/PT_aPT_pseudobulk/counts.csv.gz",
+        samples="results/seurat/subset_high_quality/PT_aPT_pseudobulk/samples.csv"
+    params:
+        states={"PT": "PT", "aPT": "aPT"},
+        min_cells=20,
+        exclude_diseases=["control_AKI"]
+    resources:
+        mem_mb=64000
+    container:
+        config["containers"]["decouplerv2"]
+    script:
+        "../scripts/seurat/pt_apt_rna_pseudobulk.py"
+
+
+rule pt_apt_pseudobulk_de:
+    """Test aPT versus PT expression within donors with limma-voom (~ donor + state)."""
+    input:
+        counts="results/seurat/subset_high_quality/PT_aPT_pseudobulk/counts.csv.gz",
+        samples="results/seurat/subset_high_quality/PT_aPT_pseudobulk/samples.csv"
+    output:
+        csv="results/seurat/subset_high_quality/PT_aPT_pseudobulk_DE.csv.gz"
+    params:
+        fdr_max=0.05,
+        log2fc_min=0.5
+    resources:
+        mem_mb=16000
+    container:
+        config["containers"]["seurat"]
+    script:
+        "../scripts/seurat/pt_apt_pseudobulk_de.R"

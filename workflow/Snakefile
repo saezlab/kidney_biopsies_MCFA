@@ -18,10 +18,20 @@ module RelA_KO:
     config: config
 use rule * from RelA_KO as RelA_*
 
+module ArchR:
+    snakefile: "rules/ArchR.smk"
+    config: config
+use rule * from ArchR as ArchR_*
+
 module ATAC:
     snakefile: "rules/ATAC.smk"
     config: config
 use rule * from ATAC as ATAC_*
+
+module GWAS:
+    snakefile: "rules/GWAS.smk"
+    config: config
+use rule * from GWAS as GWAS_*
 
 module seurat:
     snakefile: "rules/seurat.smk"
@@ -33,10 +43,15 @@ module Figure1:
     config: config
 use rule * from Figure1 as Figure1_*
 
-module Figure1Ext:
-    snakefile: "rules/Figure1Ext.smk"
+module ExtendedDataFigure1:
+    snakefile: "rules/ExtendedDataFigure1.smk"
     config: config
-use rule * from Figure1Ext as Figure1Ext_*
+use rule * from ExtendedDataFigure1 as ExtendedDataFigure1_*
+
+module Figure2:
+    snakefile: "rules/Figure2.smk"
+    config: config
+use rule * from Figure2 as Figure2_*
 
 module Figure3:
     snakefile: "rules/Figure3.smk"
@@ -48,12 +63,285 @@ module Figure5:
     config: config
 use rule * from Figure5 as Figure5_*
 
-module Figure2Ext:
-    snakefile: "rules/Figure2Ext.smk"
+module ExtendedDataFigure2:
+    snakefile: "rules/ExtendedDataFigure2.smk"
     config: config
-use rule * from Figure2Ext as Figure2Ext_*
+use rule * from ExtendedDataFigure2 as ExtendedDataFigure2_*
+
+module ExtendedDataFigure3:
+    snakefile: "rules/ExtendedDataFigure3.smk"
+    config: config
+use rule * from ExtendedDataFigure3 as ExtendedDataFigure3_*
+
+module ExtendedDataFigure6:
+    snakefile: "rules/ExtendedDataFigure6.smk"
+    config: config
+use rule * from ExtendedDataFigure6 as ExtendedDataFigure6_*
+
+module SupplementaryFigure2:
+    snakefile: "rules/SupplementaryFigure2.smk"
+    config: config
+use rule * from SupplementaryFigure2 as SupplementaryFigure2_*
+
+module SupplementaryFigure3:
+    snakefile: "rules/SupplementaryFigure3.smk"
+    config: config
+use rule * from SupplementaryFigure3 as SupplementaryFigure3_*
+
+module SupplementaryFigure4:
+    snakefile: "rules/SupplementaryFigure4.smk"
+    config: config
+use rule * from SupplementaryFigure4 as SupplementaryFigure4_*
+
+module SupplementaryFigure5:
+    snakefile: "rules/SupplementaryFigure5.smk"
+    config: config
+use rule * from SupplementaryFigure5 as SupplementaryFigure5_*
+
+module SupplementaryFigure6:
+    snakefile: "rules/SupplementaryFigure6.smk"
+    config: config
+use rule * from SupplementaryFigure6 as SupplementaryFigure6_*
+
+module SupplementaryFigure7:
+    snakefile: "rules/SupplementaryFigure7.smk"
+    config: config
+use rule * from SupplementaryFigure7 as SupplementaryFigure7_*
+
+module SupplementaryFigure25:
+    snakefile: "rules/SupplementaryFigure25.smk"
+    config: config
+use rule * from SupplementaryFigure25 as SupplementaryFigure25_*
+
+module SupplementaryFigure26:
+    snakefile: "rules/SupplementaryFigure26.smk"
+    config: config
+use rule * from SupplementaryFigure26 as SupplementaryFigure26_*
+
+module SupplementaryFigure27:
+    snakefile: "rules/SupplementaryFigure27.smk"
+    config: config
+use rule * from SupplementaryFigure27 as SupplementaryFigure27_*
+
+module SupplementaryData:
+    snakefile: "rules/SupplementaryData.smk"
+    config: config
+use rule * from SupplementaryData as SupplementaryData_*
 
 module glue:
     snakefile: "rules/glue.smk"
     config: config
 use rule * from glue as glue_*
+
+module rebuttal:
+    snakefile: "rules/rebuttal.smk"
+    config: config
+use rule * from rebuttal as rebuttal_*
+
+module biopsy_age:
+    snakefile: "rules/biopsy_age.smk"
+    config: config
+use rule * from biopsy_age as biopsy_age_*
+
+module metadata:
+    snakefile: "rules/metadata.smk"
+    config: config
+use rule * from metadata as metadata_*
+
+module RebuttalBiopsyAge:
+    snakefile: "rules/RebuttalBiopsyAge.smk"
+    config: config
+use rule * from RebuttalBiopsyAge as RebuttalBiopsyAge_*
+
+module RebuttalLRViews:
+    snakefile: "rules/RebuttalLRViews.smk"
+    config: config
+use rule * from RebuttalLRViews as RebuttalLRViews_*
+
+module RebuttalExcludeControls:
+    snakefile: "rules/RebuttalExcludeControls.smk"
+    config: config
+use rule * from RebuttalExcludeControls as RebuttalExcludeControls_*
+
+module ambient:
+    snakefile: "rules/ambient.smk"
+    config: config
+use rule * from ambient as ambient_*
+
+module xenium:
+    snakefile: "rules/xenium.smk"
+    config: config
+use rule * from xenium as xenium_*
+
+module RebuttalAmbient:
+    snakefile: "rules/RebuttalAmbient.smk"
+    config: config
+use rule * from RebuttalAmbient as RebuttalAmbient_*
+
+module RebuttalDiseaseRefits:
+    snakefile: "rules/RebuttalDiseaseRefits.smk"
+    config: config
+use rule * from RebuttalDiseaseRefits as RebuttalDiseaseRefits_*
+
+module RebuttalGlue:
+    snakefile: "rules/RebuttalGlue.smk"
+    config: config
+use rule * from RebuttalGlue as RebuttalGlue_*
+
+module RebuttalATACPT:
+    snakefile: "rules/RebuttalATACPT.smk"
+    config: config
+use rule * from RebuttalATACPT as RebuttalATACPT_*
+
+module RebuttalPT:
+    snakefile: "rules/RebuttalPT.smk"
+    config: config
+use rule * from RebuttalPT as RebuttalPT_*
+
+module RebuttalPTKPMP:
+    snakefile: "rules/RebuttalPTKPMP.smk"
+    config: config
+use rule * from RebuttalPTKPMP as RebuttalPTKPMP_*
+
+module RebuttalPeak2Gene:
+    snakefile: "rules/RebuttalPeak2Gene.smk"
+    config: config
+use rule * from RebuttalPeak2Gene as RebuttalPeak2Gene_*
+
+module RebuttalNFkB:
+    snakefile: "rules/RebuttalNFkB.smk"
+    config: config
+use rule * from RebuttalNFkB as RebuttalNFkB_*
+
+module RebuttalOtherFactors:
+    snakefile: "rules/RebuttalOtherFactors.smk"
+    config: config
+use rule * from RebuttalOtherFactors as RebuttalOtherFactors_*
+
+
+# Binned alternatives: versions of the panels that use the exact age at biopsy or the exact biopsy age (not
+# published), built from the published sample metadata (age groups and 5-year biopsy-age bins of Supplementary
+# Data 1 and its companion table). from_published rebuilds these in place of the exact-age versions.
+rule binned_alternatives:
+    input:
+        rules.ExtendedDataFigure1_binned.input,
+        rules.Figure2_binned.input,
+        rules.SupplementaryFigure2_binned.input,
+        rules.SupplementaryFigure3_binned.input,
+        rules.SupplementaryFigure4_binned.input,
+        rules.SupplementaryFigure6_binned.input,
+        rules.RebuttalBiopsyAge_binned.input,
+        rules.RebuttalOtherFactors_binned.input,
+        rules.RebuttalPT_binned.input,
+        rules.SupplementaryData_binned.input
+
+
+# Default target: every figure built in this repository (main, Extended Data, Supplementary and rebuttal
+# figures), plus Supplementary Data 2/3 and the GWAS/eQTL overlap tables (R1-09, R1-10).
+rule all:
+    default_target: True
+    input:
+        rules.Figure1_all.input,
+        rules.Figure2_all.input,
+        rules.Figure3_all.input,
+        rules.Figure5_all.input,
+        rules.ExtendedDataFigure1_all.input,
+        rules.ExtendedDataFigure2_all.input,
+        rules.ExtendedDataFigure3_all.input,
+        rules.ExtendedDataFigure6_all.input,
+        rules.SupplementaryFigure2_all.input,
+        rules.SupplementaryFigure3_all.input,
+        rules.SupplementaryFigure4_all.input,
+        rules.SupplementaryFigure5_all.input,
+        rules.SupplementaryFigure6_all.input,
+        rules.SupplementaryFigure7_all.input,
+        rules.SupplementaryFigure25_all.input,
+        rules.SupplementaryFigure26_all.input,
+        rules.SupplementaryFigure27_all.input,
+        rules.RebuttalAmbient_all.input,
+        rules.RebuttalATACPT_all.input,
+        rules.RebuttalBiopsyAge_all.input,
+        rules.RebuttalDiseaseRefits_all.input,
+        rules.RebuttalExcludeControls_all.input,
+        rules.RebuttalGlue_all.input,
+        rules.RebuttalLRViews_all.input,
+        rules.RebuttalNFkB_all.input,
+        rules.RebuttalOtherFactors_all.input,
+        rules.RebuttalPeak2Gene_all.input,
+        rules.RebuttalPT_all.input,
+        rules.RebuttalPTKPMP_all.input,
+        rules.SupplementaryData_all.input,
+        rules.GWAS_all.input,
+        rules.binned_alternatives.input
+
+
+# Analyses kept for provenance that no figure uses: not built by default.
+rule other:
+    input:
+        # Cluster markers used to annotate the snRNA-seq clusters by hand (resolutions that were inspected)
+        "results/seurat/markers/findallmarkers_res_0.2.csv",
+        expand("results/seurat/subset_high_quality/markers/findallmarkers_res_{resolution}.csv",
+               resolution=["0.2", "0.4", "0.6", "2.0"]),
+        rules.seurat_find_apt_vs_pt_level2_marker_genes.output,
+        rules.seurat_find_dpt_markers_excluding_pt_apt.output,
+        # MCFA refit without aPT2 nuclei (R3-05 sensitivity)
+        rules.MCFA_factors_obs_no_apt2.output,
+        rules.MCFA_calculate_r2_no_apt2.output,
+        # Total R2 per number of factors
+        "results/MCFA/robustness_r2_total~hvg.csv",
+        # ATAC neighbours of RNA dPT nuclei in GLUE space (R3-05) and PT export for pseudotime
+        "results/glue/all/dpt_rna_atac_knn_summary.csv",
+        "results/glue/no_control_AKI_no_pt_C5/glue_for_pseudotime.csv",
+        # NF-kB-motif DA peaks by peak type (R1-07: 582 of 4,956 aPT-open NF-kB peaks at promoters)
+        rules.ATAC_da_nfkb_motif_summary.output,
+        # Motif enrichment in aPT-open and PT-open DA peaks (Supplementary Data 4)
+        rules.ATAC_export_da_motif_enrichment.output,
+        # Variance explained and associations per factor (R4-01: Factor 5 5.8% vs Factor 1 12.9%)
+        rules.rebuttal_factor_overview.output,
+        # Factor 1 in the refit without K68 (R4-01: score r = 0.98, loading r = 0.98)
+        "results/rebuttal/sensitivity_refits/K68_factors.csv",
+        # Rank and best full-model match of every factor in the per-disease refits (R2-09)
+        rules.RebuttalDiseaseRefits_refit_factor_summary.output
+
+
+# Everything in `all` and `other` that can be rebuilt from the deposited files (config/deposit.tsv), run with
+# --profile profiles/reviewer (see README). Left out, because they need data that are not published:
+#   ArchR arrow files (fragments; protected sequencing data): the Extended Data Fig 3i, j browser tracks and the
+#     rebuttal figure that contains them (RebuttalNFkB).
+#   Exact age at biopsy (years): Extended Data Fig 1b, the factor associations (Fig 2d, Supplementary Fig 4b,
+#     Supplementary Data 3, rebuttal factor_overview) and the rebuttal figure with Supp Fig 4b (RebuttalOtherFactors).
+#   Exact biopsy age (years from biopsy to sequencing; reveals the biopsy year): Supplementary Figs 2c, 3d, 6a, 6b and
+#     the rebuttal figures that contain them (RebuttalBiopsyAge, RebuttalPT).
+# Exact age and biopsy year are quasi-identifiers; the published sample metadata (Supplementary Data 1 and its
+# companion table, metadata.smk) give age in three groups and biopsy age in 5-year bins. The binned_alternatives
+# target rebuilds each of these figures from the published data, with the age or biopsy age binned.
+NOT_REPRODUCIBLE = [
+    # ArchR arrow files
+    *rules.ExtendedDataFigure3_EDFig3i_track_RHEX.output,
+    *rules.ExtendedDataFigure3_EDFig3j_track_VCAM1.output,
+    *rules.RebuttalNFkB_assemble.output,
+    # Exact age at biopsy
+    *rules.ExtendedDataFigure1_EDFig1b_age_at_biopsy.output,
+    *rules.Figure2_Fig2d_associations.output,
+    *rules.SupplementaryFigure4_SuppFig4b_associations.output,
+    *rules.SupplementaryData_SuppData3_factor_associations.output,
+    *rules.rebuttal_factor_overview.output,
+    *rules.RebuttalOtherFactors_assemble.output,
+    # Exact biopsy age
+    *rules.SupplementaryFigure2_SuppFig2c_rna_qc_biopsy_age.output,
+    *rules.SupplementaryFigure3_SuppFig3d_associations.output,
+    "plots/figures/SupplementaryFigure6/SuppFig6a_rna_qc_biopsy_age.pdf",
+    *rules.SupplementaryFigure6_SuppFig6b_factor1_biopsy_age.output,
+    *rules.RebuttalBiopsyAge_assemble.output,
+    *rules.RebuttalPT_assemble.output,
+]
+
+
+rule from_published:
+    input:
+        [f for f in [*rules.all.input, *rules.other.input] if f not in NOT_REPRODUCIBLE]
+    output:
+        txt="results/from_published.txt"
+    run:
+        with open(output.txt, "w") as handle:
+            handle.write("\n".join(input) + "\n")
